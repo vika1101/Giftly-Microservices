@@ -1,0 +1,79 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Отримання коду проєкту Giftly'
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                bat 'py -3.11 -m pip install -r requirements.txt'
+            }
+        }
+
+        stage('Build and Deploy') {
+            steps {
+                bat 'docker compose up -d --build'
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                powershell '''
+                    $urls = @(
+                        "http://localhost:5001/health",
+                        "http://localhost:5002/health",
+                        "http://localhost:5003/health"
+                    )
+
+                    foreach ($url in $urls) {
+                        $success = $false
+
+                        for ($i = 0; $i -lt 15; $i++) {
+                            try {
+                                $response = Invoke-WebRequest -Uri $url -UseBasicParsing
+                                if ($response.StatusCode -eq 200) {
+                                    Write-Host "$url is OK"
+                                    $success = $true
+                                    break
+                                }
+                            }
+                            catch {
+                                Start-Sleep -Seconds 2
+                            }
+                        }
+
+                        if (-not $success) {
+                            throw "Service is not responding: $url"
+                        }
+                    }
+                '''
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                bat 'py -3.11 -m pytest -v tests --junitxml=test-results.xml'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit allowEmptyResults: true, testResults: 'test-results.xml'
+        }
+
+        success {
+            echo 'Giftly CI/CD pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Giftly CI/CD pipeline failed!'
+        }
+    }
+}
