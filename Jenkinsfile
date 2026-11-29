@@ -19,10 +19,10 @@ pipeline {
         }
 
         stage('Build and Deploy') {
-            steps {
-                bat '"C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\cli-plugins\\docker-compose.exe" -f docker-compose.yml up -d --build'
-             }
-        }
+    steps {
+        bat '"C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\cli-plugins\\docker-compose.exe" -p giftly-microservices -f docker-compose.yml up -d --build'
+    }
+    }
 
         stage('Health Check') {
             steps {
