@@ -20,8 +20,8 @@ pipeline {
 
         stage('Build and Deploy') {
             steps {
-                bat '"C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" compose up -d --build'
-            }
+                bat '"C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\cli-plugins\\docker-compose.exe" -f docker-compose.yml up -d --build'
+             }
         }
 
         stage('Health Check') {
