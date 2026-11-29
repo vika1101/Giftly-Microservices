@@ -5,14 +5,16 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Отримання коду проєкту Giftly'
+                echo 'Отримання коду Giftly'
                 checkout scm
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                bat 'py -3.11 -m pip install -r requirements.txt'
+                bat '"D:\\Python311\\python.exe" -m venv .venv-ci'
+                bat '".venv-ci\\Scripts\\python.exe" -m pip install --upgrade pip'
+                bat '".venv-ci\\Scripts\\python.exe" -m pip install -r requirements.txt'
             }
         }
 
@@ -58,7 +60,7 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                bat 'py -3.11 -m pytest -v tests --junitxml=test-results.xml'
+                bat '".venv-ci\\Scripts\\python.exe" -m pytest -v tests --junitxml=test-results.xml'
             }
         }
     }
@@ -67,11 +69,9 @@ pipeline {
         always {
             junit allowEmptyResults: true, testResults: 'test-results.xml'
         }
-
         success {
             echo 'Giftly CI/CD pipeline completed successfully!'
         }
-
         failure {
             echo 'Giftly CI/CD pipeline failed!'
         }
