@@ -1,0 +1,72 @@
+
+services:
+  database:
+    image: postgres:16
+    container_name: giftly-database
+    environment:
+      POSTGRES_DB: giftly
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d giftly"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    container_name: giftly-user-service
+    environment:
+      DB_HOST: database
+      DB_NAME: giftly
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_PORT: 5432
+    ports:
+      - "5001:5001"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  gift-service:
+    build:
+      context: .
+      dockerfile: gift-service/Dockerfile
+    container_name: giftly-gift-service
+    environment:
+      DB_HOST: database
+      DB_NAME: giftly
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_PORT: 5432
+    ports:
+      - "5002:5002"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  recommendation-service:
+    build:
+      context: .
+      dockerfile: recommendation-service/Dockerfile
+    container_name: giftly-recommendation-service
+    environment:
+      GIFT_SERVICE_URL: http://gift-service:5002
+    ports:
+      - "5003:5003"
+    depends_on:
+      - gift-service
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
