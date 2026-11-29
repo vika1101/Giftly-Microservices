@@ -20,7 +20,7 @@ pipeline {
 
         stage('Build and Deploy') {
             steps {
-                bat 'docker compose up -d --build'
+                bat '"C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" compose up -d --build'
             }
         }
 
