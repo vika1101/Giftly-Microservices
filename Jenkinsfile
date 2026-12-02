@@ -63,16 +63,18 @@ pipeline {
                 bat '".venv-ci\\Scripts\\python.exe" -m pytest -v tests --junitxml=test-results.xml'
             }
         }
-        stage('Delivery') {
+       stage('Delivery') {
     steps {
         echo 'Доставка проєкту у папку cargo'
 
         bat '''
             if not exist "D:\\cargo" mkdir "D:\\cargo"
 
-            robocopy "%WORKSPACE%" "D:\\cargo" /E /XD .git .venv-ci __pycache__
+            robocopy "%WORKSPACE%" "D:\\cargo" /E /XD .git .venv-ci __pycache__ .pytest_cache
 
-            if %ERRORLEVEL% GEQ 8 exit /b %ERRORLEVEL%
+            set "RC=%ERRORLEVEL%"
+            if %RC% GEQ 8 exit /b %RC%
+            exit /b 0
         '''
     }
 }
